@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Juego — BeastlyGames</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <video class="bg-video" autoplay muted loop playsinline>
+        <source src="assets/background.mp4" type="video/mp4">
+    </video>
+    <div class="bg-glow"></div>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-text">BEASTLY<em>GAMES</em></span>
+            </a>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">INICIO</a>
+                <a href="index.html#juegos" class="nav-link active">JUEGOS</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main" id="detailMain">
+        <div class="loading-msg">Cargando juego...</div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-bottom">© 2025 BeastlyGames — Todos los derechos reservados.</div>
+    </footer>
+
+    <script>
+        function normalizePath(path) {
+            if (!path) return '';
+            return path.replace(/^\/+/, '');
+        }
+
+        function parseFrontmatter(text, slug) {
+            const obj = { slug };
+            const match = text.match(/^---([\s\S]*?)---/);
+            if (!match) return obj;
+            match[1].split('\n').forEach(line => {
+                const idx = line.indexOf(':');
+                if (idx > -1) {
+                    const key = line.slice(0, idx).trim();
+                    const val = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+                    obj[key] = val;
+                }
+            });
+            return obj;
+        }
+
+        async function loadDetail() {
+            const slug = new URLSearchParams(window.location.search).get('j');
+            const main = document.getElementById('detailMain');
+            if (!slug) { main.innerHTML = '<div class="loading-msg">Juego no especificado.</div>'; return; }
+
+            try {
+                const res = await fetch(`https://raw.githubusercontent.com/CJXcr4cked/BeastlyGames/main/content/juegos/${slug}.md`);
+                if (!res.ok) throw new Error();
+                const text = await res.text();
+                const g = parseFrontmatter(text, slug);
+
+                document.title = `${g.title} — BeastlyGames`;
+                main.innerHTML = `
+                    <a href="index.html" class="back-link">← Volver a juegos</a>
+                    <div class="detail-card">
+                        <div class="detail-banner">
+                            <img src="${normalizePath(g.image)}" alt="${g.title}" onerror="this.style.display='none'">
+                        </div>
+                        <div class="detail-body">
+                            <h1>${g.title}</h1>
+                            <div class="game-tags" style="margin-bottom:1rem;">
+                                ${(g.category || '').split(',').map(c => `<span class="tag">${c.trim().toUpperCase()}</span>`).join('')}
+                            </div>
+                            <p class="detail-desc">${g.description || ''}</p>
+                            <div class="detail-meta">
+                                <span>📦 Tamaño: ${g.size || 'N/A'}</span>
+                            </div>
+                            <a href="${g.download_url || '#'}" target="_blank" class="btn btn-download btn-big">⬇ DESCARGAR DESDE MEDIAFIRE / GOFILE</a>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                main.innerHTML = '<div class="loading-msg">Juego no encontrado o error de conexión.</div>';
+            }
+        }
+        loadDetail();
+    </script>
+</body>
+</html>

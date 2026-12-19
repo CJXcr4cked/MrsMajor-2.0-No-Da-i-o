@@ -1,0 +1,20 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "assets/uploads"
+public_folder: "assets/uploads"
+
+collections:
+  - name: "juegos"
+    label: "Juegos"
+    folder: "content/juegos"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Título", name: "title", widget: "string" }
+      - { label: "Categorías (separadas por coma)", name: "category", widget: "string", default: "Acción" }
+      - { label: "Descripción", name: "description", widget: "text" }
+      - { label: "Tamaño", name: "size", widget: "string", default: "1 GB" }
+      - { label: "Imagen de portada", name: "image", widget: "image" }
+      - { label: "Enlace Mediafire / Gofile", name: "download_url", widget: "string" }
